@@ -93,20 +93,16 @@ public class InterviewSessionService {
 
         // Retrieve PGVector semantic context to reinforce RAG grounding from Postgres vector_store
         List<String> vectorChunks = new ArrayList<>();
-        try {
-            var docs = resumeVectorService.findRelevantResumeContext(
-                    profile.getId(),
-                    profile.getResumeDocumentId(),
-                    "technical skills, programming languages, databases, frameworks, backend, frontend, projects architecture",
-                    8);
-            if (docs != null && !docs.isEmpty()) {
-                vectorChunks = docs.stream().map(org.springframework.ai.document.Document::getText).filter(Objects::nonNull).toList();
-            }
-            log.info("Grounded session with {} PGVector semantic chunks from Postgres vector_store for candidate: {}",
-                    vectorChunks.size(), profile.getFullName());
-        } catch (Exception e) {
-            log.warn("Vector context retrieval skipped: {}", e.getMessage());
+        var docs = resumeVectorService.findRelevantResumeContext(
+                profile.getId(),
+                profile.getResumeDocumentId(),
+                "technical skills, programming languages, databases, frameworks, backend, frontend, projects architecture",
+                8);
+        if (docs != null && !docs.isEmpty()) {
+            vectorChunks = docs.stream().map(org.springframework.ai.document.Document::getText).filter(Objects::nonNull).toList();
         }
+        log.info("Grounded session with {} PGVector semantic chunks from Postgres vector_store for candidate: {}",
+                vectorChunks.size(), profile.getFullName());
 
         // Generate tailored questions with 60% skills / 30% projects / 10% DSA-CoreCS ratio and PGVector context
         List<InterviewQuestion> questions = aiService.generateInterviewQuestions(savedSession, profileDto, questionLimit, vectorChunks);

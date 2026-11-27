@@ -43,10 +43,13 @@ spring:
 app:
   ai:
     provider: ${AI_PROVIDER:GEMINI} # Primary AI provider: GEMINI with automatic OLLAMA fallback in local dev
+    embedding-provider: ${EMBEDDING_PROVIDER:OLLAMA} # OLLAMA preserves local dev embeddings; set GEMINI in production
     gemini:
       api-key: ${GEMINI_API_KEY:}
       model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
       audio-model: ${GEMINI_AUDIO_MODEL:gemini-3.5-flash}
+      embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+      embedding-dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:1024}
       base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
       timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:20}
     ollama:

@@ -1,5 +1,10 @@
 server:
   port: ${PORT:8080}
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:25}
+      min-spare: ${TOMCAT_MIN_SPARE_THREADS:5}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:50}
 
 spring:
   datasource:
@@ -39,14 +44,17 @@ spring:
 app:
   ai:
     provider: ${AI_PROVIDER:GEMINI}
+    embedding-provider: ${EMBEDDING_PROVIDER:GEMINI}
     gemini:
-      api-key: ${GEMINI_API_KEY}
+      api-key: ${GEMINI_API_KEY:}
       model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
       audio-model: ${GEMINI_AUDIO_MODEL:gemini-3.5-flash}
+      embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+      embedding-dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:1024}
       base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
       timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:25}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,https://*.vercel.app}
 
 springdoc:
   swagger-ui:

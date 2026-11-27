@@ -14,6 +14,11 @@ public class AiProviderConfig {
      */
     private String provider = "OLLAMA";
 
+    /**
+     * Active Embedding Provider: "OLLAMA" (local dev) or "GEMINI" (production)
+     */
+    private String embeddingProvider = "OLLAMA";
+
     private GeminiConfig gemini = new GeminiConfig();
     private OllamaConfig ollama = new OllamaConfig();
 
@@ -22,6 +27,8 @@ public class AiProviderConfig {
         private String apiKey = "";
         private String model = "gemini-3.5-flash-lite";
         private String audioModel = "gemini-3.5-flash";
+        private String embeddingModel = "gemini-embedding-001";
+        private int embeddingDimensions = 1024;
         private String baseUrl = "https://generativelanguage.googleapis.com";
         private int timeoutSeconds = 20;
     }

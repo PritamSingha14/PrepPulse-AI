@@ -140,11 +140,7 @@ public class CandidateProfileService {
         long embedStart = System.currentTimeMillis();
         log.info("[EMBEDDING_STARTED] candidateProfileId={}, resumeDocId={}",
                 savedProfile.getId(), savedProfile.getResumeDocumentId());
-        try {
-            resumeVectorService.storeResumeChunks(savedProfile.getId(), savedProfile.getResumeDocumentId(), rawText);
-        } catch (Exception e) {
-            log.warn("Vector storage skipped or non-blocking error: {}", e.getMessage());
-        }
+        resumeVectorService.storeResumeChunks(savedProfile.getId(), savedProfile.getResumeDocumentId(), rawText);
         long embedDuration = System.currentTimeMillis() - embedStart;
         stageTimings.put("embedding", embedDuration);
         log.info("[EMBEDDING_COMPLETED] duration={}ms", embedDuration);

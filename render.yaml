@@ -11,6 +11,12 @@ services:
         value: prod
       - key: AI_PROVIDER
         value: GEMINI
+      - key: EMBEDDING_PROVIDER
+        value: GEMINI
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GEMINI_EMBEDDING_DIMENSIONS
+        value: "1024"
       - key: SPRING_DATASOURCE_URL
         sync: false
       - key: SPRING_DATASOURCE_USERNAME
