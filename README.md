@@ -1,11 +1,12 @@
 # 🚀 PrepPulse AI — AI-Powered Interview Preparation Platform
+Created By Pritam Kumar Singha
 
 <p align="center">
   <b>Practice smarter. Prepare confidently. Get interview-ready.</b>
 </p>
 
 <p align="center">
-  <a href="YOUR_VERCEL_WEBSITE_URL">🌐 Live Website</a> •
+  <a href="YOUR_VERCEL_WEBSITE_URL">🌐https://preppulse-ai-five.vercel.app</a> •
   <a href="https://github.com/PritamSingha14/PrepPulse-AI">💻 GitHub Repository</a>
 </p>
 
@@ -17,7 +18,7 @@ Unlike traditional interview preparation platforms that provide the same questio
 
 ## 🌐 Live Application
 
-**Try PrepPulse AI:** [Open Live Website](YOUR_VERCEL_WEBSITE_URL)
+**Try PrepPulse AI:** [Open Live Website](https://preppulse-ai-five.vercel.app)
 
 Upload your resume, choose your interview preferences, practise technical questions, and receive personalized feedback.
 
