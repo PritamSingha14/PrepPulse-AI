@@ -6,7 +6,7 @@ Created By Pritam Kumar Singha
 </p>
 
 <p align="center">
-  <a href="YOUR_VERCEL_WEBSITE_URL">🌐https://preppulse-ai-five.vercel.app</a> •
+ <a href="YOUR_VERCEL_WEBSITE_URL">🌐 Live Website (https://preppulse-ai-five.vercel.app)</a>
   <a href="https://github.com/PritamSingha14/PrepPulse-AI">💻 GitHub Repository</a>
 </p>
 
