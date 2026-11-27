@@ -5,10 +5,6 @@ Created By Pritam Kumar Singha
   <b>Practice smarter. Prepare confidently. Get interview-ready.</b>
 </p>
 
-<p align="center">
- <a href="YOUR_VERCEL_WEBSITE_URL">🌐 Live Website (https://preppulse-ai-five.vercel.app)</a>
-  <a href="https://github.com/PritamSingha14/PrepPulse-AI">💻 GitHub Repository</a>
-</p>
 
 PrepPulse AI is an intelligent interview preparation platform that transforms your resume into a personalized interview experience. It analyzes your skills, projects, and experience to generate relevant questions, simulate real-world interview scenarios, evaluate your answers, and identify areas where you need improvement.
 
