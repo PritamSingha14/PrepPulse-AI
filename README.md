@@ -39,6 +39,8 @@ PrepPulse AI addresses this problem by combining resume intelligence, Retrieval-
 - **Skill-gap identification:** Discover weak technical areas and focus on improving them.
 - **Continuous improvement:** Use previous interview performance to guide future practice.
 - **Project deep-dive:** Practise explaining your projects and answering technical follow-up questions.
+- <img width="1450" height="852" alt="Screenshot 2026-11-27 190600" src="https://github.com/user-attachments/assets/b9f4eb2e-6943-47a6-9293-9e77cc51fc6e" />
+
 
 The main goal is simple: **make interview preparation personalized, practical, and measurable.**
 
@@ -57,6 +59,8 @@ PrepPulse processes the resume and extracts relevant information, including:
 - Academic qualifications
 - Projects and their technical details
 - Experience and relevant achievements
+- <img width="1627" height="901" alt="Screenshot 2026-11-27 190618" src="https://github.com/user-attachments/assets/1dcc657a-ba7f-4fa2-a28f-e570c066e6e3" />
+
 
 The extracted information becomes the foundation for personalized interview preparation.
 
@@ -72,6 +76,8 @@ Suppose a resume contains:
 - Spring Boot
 - PostgreSQL
 - Online Banking System project
+- <img width="1742" height="667" alt="Screenshot 2026-11-27 190632" src="https://github.com/user-attachments/assets/65dbe9d5-df0a-4199-bdac-18ee996871c1" />
+
 
 The platform can generate questions such as:
 
@@ -383,35 +389,40 @@ Here are some screenshots of PrepPulse AI in action.
 
 ### Dashboard
 
-![PrepPulse Dashboard](docs/screenshots/dashboard.png)
+<img width="1853" height="1003" alt="Screenshot 2026-11-27 190523" src="https://github.com/user-attachments/assets/d6065dae-3df4-414b-bee4-f62a22793016" />
+
 
 ### Resume Upload & Analysis
 
-![Resume Analysis](docs/screenshots/resume-analysis.png)
+<img width="1232" height="671" alt="Screenshot 2026-11-27 191108" src="https://github.com/user-attachments/assets/44be4992-180a-4495-964b-a7bbf8a0acdb" />
+
 
 ### Interview Configuration
+<img width="1117" height="812" alt="Screenshot 2026-11-27 191229" src="https://github.com/user-attachments/assets/a9833b70-a03a-4ff8-9483-55b9a47e799d" />
 
-![Interview Configuration](docs/screenshots/interview-configuration.png)
+
+<img width="833" height="561" alt="Screenshot 2026-11-27 191213" src="https://github.com/user-attachments/assets/f002da7d-4d4f-4a19-b27b-932a75f786fd" />
+
 
 ### AI Interview Practice
 
-![AI Interview](docs/screenshots/interview-practice.png)
+<img width="1195" height="895" alt="Screenshot 2026-11-27 191320" src="https://github.com/user-attachments/assets/5324870d-9fa4-4769-934e-0c62dca7b6b3" />
+<img width="1072" height="732" alt="Screenshot 2026-11-27 191455" src="https://github.com/user-attachments/assets/bc107950-549b-4c9f-a864-eacec875fa61" />
+
+
 
 ### Answer Evaluation & Feedback
 
-![Answer Evaluation](docs/screenshots/evaluation.png)
+<img width="1076" height="907" alt="Screenshot 2026-11-27 195238" src="https://github.com/user-attachments/assets/0040d5cc-514b-472c-8405-4a4c25a7aff7" />
+<img width="1020" height="872" alt="Screenshot 2026-11-27 195221" src="https://github.com/user-attachments/assets/423b89eb-2547-4230-9fcd-a2abc8b04aeb" />
+
+
 
 ### Skill Gap Analysis & Improvement Plan
 
-![Skill Gap Analysis](docs/screenshots/skill-gap-analysis.png)
+<img width="1111" height="880" alt="Screenshot 2026-11-27 195206" src="https://github.com/user-attachments/assets/d0506bd0-f816-4ed7-88d1-d49f0b16b9ed" />
 
-### Interview History
 
-![Interview History](docs/screenshots/interview-history.png)
-
-> Replace the screenshot paths above with your actual screenshot filenames. Only include screenshots of features that are implemented and available in the deployed application.
-
----
 
 # 🚀 7. Installation & Local Setup
 
@@ -602,9 +613,27 @@ Suggestions, bug reports, and contributions are welcome.
 
 # 📄 License
 
-Add your preferred open-source license here before publishing the project as an open-source repository.
+MIT License
 
----
+Copyright (c) 2026 Pritam Singha
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 <p align="center">
   <b>PrepPulse AI — Turn your resume into your interview preparation strategy.</b>
