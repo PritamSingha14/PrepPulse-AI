@@ -1,0 +1,35 @@
+package com.prep.interview.config;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+
+@Data
+@Configuration
+@ConfigurationProperties(prefix = "app.ai")
+public class AiProviderConfig {
+
+    /**
+     * Active AI Provider: "OLLAMA" or "GEMINI"
+     */
+    private String provider = "OLLAMA";
+
+    private GeminiConfig gemini = new GeminiConfig();
+    private OllamaConfig ollama = new OllamaConfig();
+
+    @Data
+    public static class GeminiConfig {
+        private String apiKey = "";
+        private String model = "gemini-3.5-flash-lite";
+        private String audioModel = "gemini-3.5-flash";
+        private String baseUrl = "https://generativelanguage.googleapis.com";
+        private int timeoutSeconds = 20;
+    }
+
+    @Data
+    public static class OllamaConfig {
+        private String baseUrl = "http://localhost:11434";
+        private String model = "codellama:latest";
+        private int timeoutSeconds = 25;
+    }
+}

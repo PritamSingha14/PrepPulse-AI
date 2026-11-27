@@ -1,0 +1,45 @@
+# Dependencies & Builds
+node_modules/
+dist/
+target/
+frontend/node_modules/
+frontend/dist/
+backend/target/
+backend/data/
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+*.class
+*.jar
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets (NEVER commit actual .env files)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Database backups & dumps
+backups/
+*.sql
+*.dump
+*.bak
+*.log
+
+# Local image / scratch helper scripts
+check_hero_crop.ps1
+check_title_patch.ps1
+inspect_both.ps1
+inspect_image.ps1
+recrop_assets.ps1
+upscale_hero.ps1
+verify_coords.ps1
+fictional_software_ai_student_resume(1).pdf
