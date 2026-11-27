@@ -15,6 +15,8 @@ Unlike traditional interview preparation platforms that provide the same questio
 ## 🌐 Live Application
 
 **Try PrepPulse AI:** [Open Live Website](https://preppulse-ai-five.vercel.app)
+<img width="1853" height="1003" alt="Screenshot 2026-11-27 190523" src="https://github.com/user-attachments/assets/3f403da3-292d-4095-9d8b-b0a000a0c02c" />
+
 
 Upload your resume, choose your interview preferences, practise technical questions, and receive personalized feedback.
 
