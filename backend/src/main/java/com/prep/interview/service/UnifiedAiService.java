@@ -12,11 +12,17 @@ import com.prep.interview.enums.DifficultyLevel;
 import com.prep.interview.enums.PracticeMode;
 import com.prep.interview.enums.QuestionType;
 import com.prep.interview.entity.CandidateQuestionPerformance;
+import com.prep.interview.entity.ImprovementPlanItem;
+import com.prep.interview.entity.InterviewAnswer;
+import com.prep.interview.enums.EvaluationStatus;
+import com.prep.interview.enums.PlanItemStatus;
+import com.prep.interview.enums.PriorityLevel;
 import com.prep.interview.enums.QuestionStatus;
 import com.prep.interview.repository.CandidateQuestionPerformanceRepository;
 import com.prep.interview.repository.InterviewQuestionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -38,13 +44,23 @@ public class UnifiedAiService implements AiService {
     private final HttpClient httpClient;
     private final CandidateQuestionPerformanceRepository candidatePerformanceRepo;
     private final InterviewQuestionRepository questionRepo;
+    private final GroqChatService groqChatService;
 
     public UnifiedAiService(AiProviderConfig config,
                            CandidateQuestionPerformanceRepository candidatePerformanceRepo,
                            InterviewQuestionRepository questionRepo) {
+        this(config, candidatePerformanceRepo, questionRepo, new GroqChatService(config));
+    }
+
+    @Autowired
+    public UnifiedAiService(AiProviderConfig config,
+                           CandidateQuestionPerformanceRepository candidatePerformanceRepo,
+                           InterviewQuestionRepository questionRepo,
+                           @Autowired(required = false) GroqChatService groqChatService) {
         this.config = config;
         this.candidatePerformanceRepo = candidatePerformanceRepo;
         this.questionRepo = questionRepo;
+        this.groqChatService = groqChatService != null ? groqChatService : new GroqChatService(config);
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
@@ -57,66 +73,90 @@ public class UnifiedAiService implements AiService {
 
     @Override
     public String generateText(String systemPrompt, String userPrompt) {
-        String combined = (systemPrompt != null && !systemPrompt.isBlank() ? systemPrompt + "\n\n" : "") + userPrompt;
-
-        if ("GEMINI".equalsIgnoreCase(config.getProvider())) {
-            try {
-                return callGemini(combined, false);
-            } catch (Exception e) {
-                log.warn("Gemini generation failed: {}. Trying Ollama fallback.", e.getMessage());
-                try {
-                    return callOllama(combined, false);
-                } catch (Exception ex) {
-                    log.error("Both Gemini and Ollama fallback failed: {}", ex.getMessage());
-                    throw new RuntimeException("AI text generation unavailable: " + e.getMessage());
-                }
-            }
-        } else {
-            // Default OLLAMA
-            try {
-                return callOllama(combined, false);
-            } catch (Exception e) {
-                log.warn("Ollama generation failed or timed out: {}. Trying Gemini fallback.", e.getMessage());
-                try {
-                    return callGemini(combined, false);
-                } catch (Exception ex) {
-                    log.error("Both Ollama and Gemini fallback failed: {}", ex.getMessage());
-                    throw new RuntimeException("AI text generation unavailable: " + e.getMessage());
-                }
-            }
-        }
+        return executeWithProviderFallback(systemPrompt, userPrompt, false, false);
     }
 
     @Override
     public String generateJson(String systemPrompt, String userPrompt) {
+        boolean expectJsonObject = !expectsJsonArray(systemPrompt, userPrompt);
+        return executeWithProviderFallback(systemPrompt, userPrompt, true, expectJsonObject);
+    }
+
+    private String executeWithProviderFallback(
+            String systemPrompt,
+            String userPrompt,
+            boolean jsonFormat,
+            boolean enforceJsonObject) {
+
+        String provider = config.getProvider() != null ? config.getProvider().trim().toUpperCase(Locale.ROOT) : "OLLAMA";
         String combined = (systemPrompt != null && !systemPrompt.isBlank() ? systemPrompt + "\n\n" : "") + userPrompt;
 
-        if ("GEMINI".equalsIgnoreCase(config.getProvider())) {
+        if ("GROQ".equals(provider)) {
             try {
-                return callGemini(combined, true);
-            } catch (Exception e) {
-                log.warn("Gemini JSON generation failed: {}. Trying Ollama fallback.", e.getMessage());
-                try {
-                    return callOllama(combined, true);
-                } catch (Exception ex) {
-                    log.error("Both Gemini and Ollama fallback failed: {}", ex.getMessage());
-                    throw new RuntimeException("AI JSON generation unavailable: " + e.getMessage());
+                return groqChatService.generate(systemPrompt, userPrompt, jsonFormat && enforceJsonObject);
+            } catch (Exception groqErr) {
+                boolean canFallback = GroqChatService.isTransientFailure(groqErr)
+                        && config.getGroq() != null
+                        && config.getGroq().isGeminiFallbackEnabled()
+                        && hasGeminiApiKey();
+
+                if (canFallback) {
+                    log.warn("Groq transient failure ({}): {}. Executing controlled single-hop Gemini fallback.",
+                            groqErr.getClass().getSimpleName(), sanitizeMessage(groqErr.getMessage()));
+                    try {
+                        return callGemini(combined, jsonFormat);
+                    } catch (Exception geminiErr) {
+                        log.error("Groq failed and Gemini fallback also failed: {}", sanitizeMessage(geminiErr.getMessage()));
+                        throw new RuntimeException("AI completion unavailable (Groq and Gemini fallback failed): " + sanitizeMessage(groqErr.getMessage()), geminiErr);
+                    }
                 }
+                log.error("Groq AI completion failed (no fallback triggered): {}", sanitizeMessage(groqErr.getMessage()));
+                throw new RuntimeException("Groq AI completion failed: " + sanitizeMessage(groqErr.getMessage()), groqErr);
             }
-        } else {
-            // Default OLLAMA
+        }
+
+        if ("GEMINI".equals(provider)) {
             try {
-                return callOllama(combined, true);
+                return callGemini(combined, jsonFormat);
             } catch (Exception e) {
-                log.warn("Ollama JSON generation failed or timed out: {}. Trying Gemini fallback.", e.getMessage());
+                log.warn("Gemini {} failed: {}. Trying Ollama fallback.", jsonFormat ? "JSON" : "text", sanitizeMessage(e.getMessage()));
                 try {
-                    return callGemini(combined, true);
+                    return callOllama(combined, jsonFormat);
                 } catch (Exception ex) {
-                    log.error("Both Ollama and Gemini fallback failed: {}", ex.getMessage());
-                    throw new RuntimeException("AI JSON generation unavailable: " + e.getMessage());
+                    log.error("Both Gemini and Ollama fallback failed: {}", sanitizeMessage(ex.getMessage()));
+                    throw new RuntimeException("AI " + (jsonFormat ? "JSON" : "text") + " generation unavailable: " + sanitizeMessage(e.getMessage()), ex);
                 }
             }
         }
+
+        // Default OLLAMA (local development)
+        try {
+            return callOllama(combined, jsonFormat);
+        } catch (Exception e) {
+            log.warn("Ollama {} failed or timed out: {}. Trying Gemini fallback.", jsonFormat ? "JSON" : "text", sanitizeMessage(e.getMessage()));
+            try {
+                return callGemini(combined, jsonFormat);
+            } catch (Exception ex) {
+                log.error("Both Ollama and Gemini fallback failed: {}", sanitizeMessage(ex.getMessage()));
+                throw new RuntimeException("AI " + (jsonFormat ? "JSON" : "text") + " generation unavailable: " + sanitizeMessage(e.getMessage()), ex);
+            }
+        }
+    }
+
+    private boolean expectsJsonArray(String systemPrompt, String userPrompt) {
+        String s = systemPrompt != null ? systemPrompt.toLowerCase(Locale.ROOT) : "";
+        String u = userPrompt != null ? userPrompt.toLowerCase(Locale.ROOT) : "";
+        return s.contains("json array") || u.contains("strict json array") || u.contains("valid json array");
+    }
+
+    private boolean hasGeminiApiKey() {
+        String key = config != null && config.getGemini() != null ? config.getGemini().getApiKey() : null;
+        return key != null && !key.isBlank();
+    }
+
+    private String sanitizeMessage(String msg) {
+        if (msg == null) return "";
+        return msg.replaceAll("([?&]key=)[^&\\s\"']+", "$1[REDACTED]");
     }
 
     @Override
@@ -399,18 +439,7 @@ public class UnifiedAiService implements AiService {
                     count, skillsCount, projectsCount, dsaCoreCount, profile.getFullName());
             String jsonResponse = generateJson("You are an expert technical interview question generator. Output ONLY a valid JSON array.", promptBuilder.toString());
 
-            String cleaned = jsonResponse.trim();
-            if (cleaned.startsWith("```json")) {
-                cleaned = cleaned.substring(7);
-            } else if (cleaned.startsWith("```")) {
-                cleaned = cleaned.substring(3);
-            }
-            if (cleaned.endsWith("```")) {
-                cleaned = cleaned.substring(0, cleaned.length() - 3);
-            }
-            cleaned = cleaned.trim();
-
-            JsonNode root = objectMapper.readTree(cleaned);
+            JsonNode root = parseJsonArrayNode(cleanJson(jsonResponse));
             if (root.isArray()) {
                 for (JsonNode qNode : root) {
                     if (list.size() >= count) break;
@@ -617,18 +646,7 @@ public class UnifiedAiService implements AiService {
                     count, skillsCount, projectsCount, dsaCoreCount, profile.getFullName());
             String jsonResponse = generateJson("You are an expert voice mock interviewer. Output ONLY a valid JSON array.", promptBuilder.toString());
 
-            String cleaned = jsonResponse.trim();
-            if (cleaned.startsWith("```json")) {
-                cleaned = cleaned.substring(7);
-            } else if (cleaned.startsWith("```")) {
-                cleaned = cleaned.substring(3);
-            }
-            if (cleaned.endsWith("```")) {
-                cleaned = cleaned.substring(0, cleaned.length() - 3);
-            }
-            cleaned = cleaned.trim();
-
-            JsonNode root = objectMapper.readTree(cleaned);
+            JsonNode root = parseJsonArrayNode(cleanJson(jsonResponse));
             if (root.isArray()) {
                 for (JsonNode qNode : root) {
                     if (list.size() >= count) break;
@@ -1445,6 +1463,128 @@ public class UnifiedAiService implements AiService {
             throw new RuntimeException("Empty response from Ollama");
         }
         return text;
+    }
+
+    @Override
+    public List<ImprovementPlanItem> generateImprovementPlan(
+            InterviewSession session,
+            List<InterviewQuestion> questions,
+            List<InterviewAnswer> answers) {
+
+        if (session == null || questions == null || questions.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Map<UUID, InterviewAnswer> answerByQuestion = new HashMap<>();
+        if (answers != null) {
+            for (InterviewAnswer a : answers) {
+                answerByQuestion.put(a.getQuestionId(), a);
+            }
+        }
+
+        StringBuilder summary = new StringBuilder();
+        summary.append("Target Role: ").append(session.getTargetRole() != null ? session.getTargetRole() : "Software Engineer").append("\n");
+        summary.append("Practice Mode: ").append(session.getPracticeMode()).append(", Difficulty: ").append(session.getDifficulty()).append("\n");
+        summary.append("Question Performance:\n");
+
+        int weakOrSkippedCount = 0;
+        for (InterviewQuestion q : questions) {
+            InterviewAnswer ans = answerByQuestion.get(q.getId());
+            boolean skipped = ans == null || ans.getEvaluationStatus() == EvaluationStatus.SKIPPED;
+            BigDecimal score = (ans != null && ans.getScore() != null) ? ans.getScore() : BigDecimal.ZERO;
+            if (skipped || score.compareTo(BigDecimal.valueOf(6.0)) < 0) {
+                weakOrSkippedCount++;
+            }
+            summary.append(String.format("- [%s | skill=%s | status=%s | score=%.1f] %s%n",
+                    q.getCategory() != null ? q.getCategory() : "General",
+                    q.getSkillKey() != null ? q.getSkillKey() : "General",
+                    skipped ? "SKIPPED" : "ANSWERED",
+                    score.doubleValue(),
+                    q.getQuestionText() != null ? q.getQuestionText().replaceAll("\\s+", " ") : ""));
+        }
+
+        String prompt = summary + """
+                Generate a personalized, actionable technical interview improvement plan focused on the candidate's weakest or skipped areas (or advanced architecture topics if all scores are high, since weak/skipped count = %d).
+                Output ONLY a strict JSON object with this schema:
+                {
+                  "items": [
+                    {
+                      "topic": "Short specific topic title (max 80 chars)",
+                      "reason": "Specific gap observed from the session performance",
+                      "priority": "HIGH or MEDIUM or LOW",
+                      "suggestedActivity": "Concrete hands-on study or system design exercise",
+                      "resourceUrl": "Official documentation URL starting with https://"
+                    }
+                  ]
+                }
+                Include 2 to 4 items. Do not include markdown outside the JSON object.
+                """.formatted(weakOrSkippedCount);
+
+        try {
+            String raw = generateJson(
+                    "You are a senior engineering mentor creating a concise, actionable post-interview improvement plan. Return JSON only.",
+                    prompt);
+            JsonNode root = objectMapper.readTree(cleanJson(raw));
+            JsonNode itemsNode = root.isArray() ? root : root.path("items");
+            if (!itemsNode.isArray() || itemsNode.isEmpty()) {
+                return Collections.emptyList();
+            }
+
+            List<ImprovementPlanItem> plan = new ArrayList<>();
+            for (JsonNode node : itemsNode) {
+                if (plan.size() >= 5) break;
+                String topic = node.path("topic").asText("").trim();
+                String reason = node.path("reason").asText("").trim();
+                String activity = node.path("suggestedActivity").asText("").trim();
+                if (topic.isBlank() || reason.isBlank() || activity.isBlank()) {
+                    continue;
+                }
+
+                PriorityLevel priority = PriorityLevel.MEDIUM;
+                String rawPriority = node.path("priority").asText("MEDIUM").trim().toUpperCase(Locale.ROOT);
+                try {
+                    priority = PriorityLevel.valueOf(rawPriority);
+                } catch (IllegalArgumentException ignored) {
+                    priority = PriorityLevel.MEDIUM;
+                }
+
+                String url = node.path("resourceUrl").asText("https://roadmap.sh").trim();
+                if (!url.startsWith("https://") && !url.startsWith("http://")) {
+                    url = "https://roadmap.sh";
+                }
+                if (url.length() > 255) {
+                    url = url.substring(0, 255);
+                }
+                if (topic.length() > 180) {
+                    topic = topic.substring(0, 180);
+                }
+
+                plan.add(ImprovementPlanItem.builder()
+                        .sessionId(session.getId())
+                        .topic(topic)
+                        .reason(reason)
+                        .priority(priority)
+                        .suggestedActivity(activity)
+                        .resourceUrl(url)
+                        .status(PlanItemStatus.PENDING)
+                        .build());
+            }
+            return plan;
+        } catch (Exception e) {
+            log.warn("AI improvement plan generation failed ({}), using deterministic fallback.", sanitizeMessage(e.getMessage()));
+            return Collections.emptyList();
+        }
+    }
+
+    private JsonNode parseJsonArrayNode(String cleanedJson) throws Exception {
+        JsonNode root = objectMapper.readTree(cleanedJson);
+        if (root.isArray()) {
+            return root;
+        }
+        if (root.has("questions") && root.get("questions").isArray()) {
+            return root.get("questions");
+        }
+        return root;
     }
 
     private String cleanJson(String raw) {

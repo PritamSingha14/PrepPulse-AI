@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 public class AiProviderConfig {
 
     /**
-     * Active AI Provider: "OLLAMA" or "GEMINI"
+     * Active AI Provider: "OLLAMA", "GEMINI", or "GROQ"
      */
     private String provider = "OLLAMA";
 
@@ -19,8 +19,20 @@ public class AiProviderConfig {
      */
     private String embeddingProvider = "OLLAMA";
 
+    private GroqConfig groq = new GroqConfig();
     private GeminiConfig gemini = new GeminiConfig();
     private OllamaConfig ollama = new OllamaConfig();
+
+    @Data
+    public static class GroqConfig {
+        private String apiKey = "";
+        private String model = "llama-3.3-70b-versatile";
+        private String baseUrl = "https://api.groq.com/openai/v1";
+        private int timeoutSeconds = 25;
+        private double temperature = 0.2;
+        private int maxTokens = 2048;
+        private boolean geminiFallbackEnabled = true;
+    }
 
     @Data
     public static class GeminiConfig {

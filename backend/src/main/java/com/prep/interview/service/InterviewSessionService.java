@@ -463,6 +463,12 @@ public class InterviewSessionService {
             }
 
             improvementPlanItemRepository.deleteBySessionId(session.getId());
+            List<ImprovementPlanItem> aiPlan = aiService.generateImprovementPlan(session, questions, answers);
+            if (aiPlan != null && !aiPlan.isEmpty()) {
+                improvementPlanItemRepository.saveAll(aiPlan);
+                return;
+            }
+
             Set<String> weakCategories = new HashSet<>();
             for (InterviewQuestion q : questions) {
                 InterviewAnswer a = ansMap.get(q.getId());

@@ -31,13 +31,23 @@ public class ResumeParsingService {
     private final ObjectMapper objectMapper;
     private HttpClient httpClient;
     private final com.prep.interview.config.AiProviderConfig aiProviderConfig;
+    private final GroqChatService groqChatService;
 
     public ResumeParsingService() {
-        this(null);
+        this(null, null);
     }
 
-    public ResumeParsingService(@org.springframework.beans.factory.annotation.Autowired(required = false) com.prep.interview.config.AiProviderConfig aiProviderConfig) {
+    public ResumeParsingService(com.prep.interview.config.AiProviderConfig aiProviderConfig) {
+        this(aiProviderConfig, aiProviderConfig != null ? new GroqChatService(aiProviderConfig) : null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ResumeParsingService(
+            @org.springframework.beans.factory.annotation.Autowired(required = false) com.prep.interview.config.AiProviderConfig aiProviderConfig,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) GroqChatService groqChatService) {
         this.aiProviderConfig = aiProviderConfig;
+        this.groqChatService = groqChatService != null ? groqChatService
+                : (aiProviderConfig != null ? new GroqChatService(aiProviderConfig) : null);
         this.objectMapper = new ObjectMapper();
         this.objectMapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         this.objectMapper.configure(com.fasterxml.jackson.databind.MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
@@ -59,7 +69,37 @@ public class ResumeParsingService {
 
         log.info("Starting resume parsing for file: {}, text length: {}", fileName, rawText.length());
 
-        boolean preferGemini = aiProviderConfig != null && "GEMINI".equalsIgnoreCase(aiProviderConfig.getProvider());
+        String provider = aiProviderConfig != null && aiProviderConfig.getProvider() != null
+                ? aiProviderConfig.getProvider().trim().toUpperCase(Locale.ROOT)
+                : "OLLAMA";
+
+        if ("GROQ".equals(provider)) {
+            try {
+                CandidateProfileDto aiParsed = extractWithGroq(rawText, fileName);
+                if (aiParsed != null && isValidProfile(aiParsed, rawText)) {
+                    log.info("Successfully parsed and validated resume using Groq AI: {}", aiParsed.getFullName());
+                    return enrichAndValidate(aiParsed, rawText, fileName);
+                }
+            } catch (Exception e) {
+                log.warn("Groq resume extraction failed: {}. Trying Gemini fallback if configured.", e.getMessage());
+                if (hasGeminiKey()) {
+                    try {
+                        CandidateProfileDto geminiParsed = extractWithGemini(rawText, fileName);
+                        if (geminiParsed != null && isValidProfile(geminiParsed, rawText)) {
+                            log.info("Successfully parsed and validated resume using Gemini fallback: {}", geminiParsed.getFullName());
+                            return enrichAndValidate(geminiParsed, rawText, fileName);
+                        }
+                    } catch (Exception ex) {
+                        log.warn("Gemini fallback failed: {}. Falling back to deterministic rule-based parser.", ex.getMessage());
+                    }
+                }
+            }
+            log.info("Executing deterministic rule-based extraction for: {}", fileName);
+            CandidateProfileDto ruleParsed = parseDeterministically(rawText, fileName);
+            return enrichAndValidate(ruleParsed, rawText, fileName);
+        }
+
+        boolean preferGemini = "GEMINI".equals(provider);
 
         if (preferGemini) {
             try {
@@ -97,6 +137,22 @@ public class ResumeParsingService {
         log.info("Executing deterministic rule-based extraction for: {}", fileName);
         CandidateProfileDto ruleParsed = parseDeterministically(rawText, fileName);
         return enrichAndValidate(ruleParsed, rawText, fileName);
+    }
+
+    private boolean hasGeminiKey() {
+        String key = aiProviderConfig != null && aiProviderConfig.getGemini() != null ? aiProviderConfig.getGemini().getApiKey() : null;
+        return key != null && !key.isBlank();
+    }
+
+    private CandidateProfileDto extractWithGroq(String rawText, String fileName) throws Exception {
+        if (groqChatService == null) {
+            throw new IllegalStateException("GroqChatService is not initialized");
+        }
+        String rawJson = groqChatService.generate(
+                "You are a strict and accurate resume parsing engine. Return JSON only.",
+                buildExtractionPrompt(rawText),
+                true);
+        return parseProfileJson(rawJson);
     }
 
     private CandidateProfileDto extractWithGemini(String rawText, String fileName) throws Exception {

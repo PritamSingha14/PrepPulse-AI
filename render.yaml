@@ -10,7 +10,13 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: AI_PROVIDER
-        value: GEMINI
+        value: GROQ
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GROQ_GEMINI_FALLBACK_ENABLED
+        value: "true"
       - key: EMBEDDING_PROVIDER
         value: GEMINI
       - key: GEMINI_EMBEDDING_MODEL
@@ -22,6 +28,8 @@ services:
       - key: SPRING_DATASOURCE_USERNAME
         sync: false
       - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: GROQ_API_KEY
         sync: false
       - key: GEMINI_API_KEY
         sync: false

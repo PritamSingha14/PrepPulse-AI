@@ -2,9 +2,12 @@ package com.prep.interview.service;
 
 import com.prep.interview.dto.response.AnswerEvaluationResponseDto;
 import com.prep.interview.dto.response.CandidateProfileDto;
+import com.prep.interview.entity.ImprovementPlanItem;
+import com.prep.interview.entity.InterviewAnswer;
 import com.prep.interview.entity.InterviewQuestion;
 import com.prep.interview.entity.InterviewSession;
 
+import java.util.Collections;
 import java.util.List;
 
 public interface AiService {
@@ -30,6 +33,13 @@ public interface AiService {
             CandidateProfileDto profile,
             int count) {
         return generateInterviewQuestions(session, profile, count, java.util.Collections.emptyList());
+    }
+
+    default List<ImprovementPlanItem> generateImprovementPlan(
+            InterviewSession session,
+            List<InterviewQuestion> questions,
+            List<InterviewAnswer> answers) {
+        return Collections.emptyList();
     }
 
     String getActiveProviderName();

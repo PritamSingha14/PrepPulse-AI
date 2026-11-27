@@ -1,14 +1,18 @@
 package com.prep.interview.service;
 
+import com.prep.interview.Application;
 import com.prep.interview.config.AiProviderConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.autoconfigure.ollama.OllamaAutoConfiguration;
+import org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration;
 import org.springframework.ai.autoconfigure.vectorstore.pgvector.PgVectorStoreAutoConfiguration;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
+import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.web.client.RestClientAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
@@ -24,7 +28,7 @@ class EmbeddingWiringTest {
 
     @Configuration
     @EnableConfigurationProperties(AiProviderConfig.class)
-    @Import({GeminiEmbeddingModel.class, ResumeVectorService.class})
+    @Import({GroqChatService.class, GeminiEmbeddingModel.class, ResumeVectorService.class})
     static class TestEmbeddingConfig {
     }
 
@@ -41,6 +45,13 @@ class EmbeddingWiringTest {
     }
 
     @Test
+    void applicationExcludesOpenAiAutoConfigurationSoModerationAndEmbeddingBeansDoNotConflict() {
+        SpringBootApplication annotation = Application.class.getAnnotation(SpringBootApplication.class);
+        assertNotNull(annotation);
+        assertTrue(java.util.Arrays.asList(annotation.exclude()).contains(OpenAiAutoConfiguration.class));
+    }
+
+    @Test
     void prodProfileWiresGeminiEmbeddingModelIntoPgVectorStoreWithoutOllama() {
         baseRunner()
                 .withPropertyValues(
@@ -48,12 +59,24 @@ class EmbeddingWiringTest {
                         "SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/postgres",
                         "SPRING_DATASOURCE_USERNAME=postgres",
                         "SPRING_DATASOURCE_PASSWORD=dummy",
+                        "GROQ_API_KEY=test-prod-groq-key",
                         "GEMINI_API_KEY=test-prod-key",
                         "OLLAMA_BASE_URL=http://127.0.0.1:19999"
                 )
                 .run(context -> {
                     assertNull(context.getStartupFailure(), "Context should start cleanly in prod profile without Ollama");
                     assertEquals(1, context.getBeansOfType(GeminiEmbeddingModel.class).size());
+                    assertTrue(context.getBeansOfType(OpenAiEmbeddingModel.class).isEmpty(),
+                            "OpenAiEmbeddingModel must stay disabled so embeddings never route to Groq");
+
+                    AiProviderConfig cfg = context.getBean(AiProviderConfig.class);
+                    assertEquals("GROQ", cfg.getProvider());
+                    assertEquals("GEMINI", cfg.getEmbeddingProvider());
+                    assertEquals("https://api.groq.com/openai/v1", cfg.getGroq().getBaseUrl());
+
+                    GroqChatService groqChatService = context.getBean(GroqChatService.class);
+                    assertEquals("llama-3.3-70b-versatile", groqChatService.resolveModel());
+                    assertTrue(groqChatService.isApiKeyConfigured());
 
                     EmbeddingModel primary = context.getBean(EmbeddingModel.class);
                     assertInstanceOf(GeminiEmbeddingModel.class, primary);
@@ -77,6 +100,7 @@ class EmbeddingWiringTest {
                 .run(context -> {
                     assertNull(context.getStartupFailure(), "Local dev profile should start cleanly");
                     assertTrue(context.getBeansOfType(GeminiEmbeddingModel.class).isEmpty());
+                    assertTrue(context.getBeansOfType(OpenAiEmbeddingModel.class).isEmpty());
 
                     EmbeddingModel primary = context.getBean(EmbeddingModel.class);
                     assertInstanceOf(OllamaEmbeddingModel.class, primary);
