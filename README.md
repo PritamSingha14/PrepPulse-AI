@@ -30,7 +30,7 @@ The Spring Boot backend is containerized using Docker
 and published on Docker Hub.
 
 **Docker Hub Repository:**
-[View Backend Docker Image]([https://hub.docker.com/repository/docker/pritamsingha/preppulse-ai/general])
+[View Backend Docker Image](https://hub.docker.com/repository/docker/pritamsingha/preppulse-ai/general)
 
 docker push pritamsingha/preppulse-ai:tagname
 
