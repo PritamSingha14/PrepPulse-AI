@@ -34,6 +34,17 @@ and published on Docker Hub.
 
 docker push pritamsingha/preppulse-ai:tagname
 
+Remember when run don't forget to add environment variable such at database url,password,name
+docker run -d ^
+  --name preplus ^
+  -p 8080:8080 ^
+  -e PORT=8080 ^
+  -e SPRING_PROFILES_ACTIVE=prod ^
+  -e SPRING_DATASOURCE_URL="YOUR_JDBC_DATABASE_URL" ^
+  -e SPRING_DATASOURCE_USERNAME="YOUR_DATABASE_USERNAME" ^
+  -e SPRING_DATASOURCE_PASSWORD="YOUR_DATABASE_PASSWORD" ^
+  pritamsingha/preppulse-ai:latest
+
 **Pull the image:**
 
 # 📌 1. Introduction — Why PrepPulse AI?
