@@ -48,6 +48,8 @@ docker run -d ^
   pritamsingha/preppulse-ai:latest
 
 **Pull the image:**
+```
+
 
 # 📌 1. Introduction — Why PrepPulse AI?
 
