@@ -24,6 +24,21 @@ Upload your resume, choose your interview preferences, practise technical questi
 
 ---
 
+### 🐳 Backend Docker Image
+
+The Spring Boot backend is containerized using Docker
+and published on Docker Hub.
+
+**Docker Hub Repository:**
+[View Backend Docker Image](https://hub.docker.com/pritamkumarsingha/preppulse-ai:tagname)
+
+docker push pritamsingha/preppulse-ai:tagname
+
+**Pull the image:**
+
+```bash
+docker pull YOUR_USERNAME/YOUR_IMAGE_NAME:latest
+
 # 📌 1. Introduction — Why PrepPulse AI?
 
 Preparing for a technical interview is not just about memorizing questions. Candidates need to understand their own projects, explain technical decisions, identify weak areas, and practise answering questions under realistic interview conditions.
