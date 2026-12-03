@@ -30,14 +30,11 @@ The Spring Boot backend is containerized using Docker
 and published on Docker Hub.
 
 **Docker Hub Repository:**
-[View Backend Docker Image](https://hub.docker.com/pritamkumarsingha/preppulse-ai:tagname)
+[View Backend Docker Image]([https://hub.docker.com/repository/docker/pritamsingha/preppulse-ai/general])
 
 docker push pritamsingha/preppulse-ai:tagname
 
 **Pull the image:**
-
-```bash
-docker pull YOUR_USERNAME/YOUR_IMAGE_NAME:latest
 
 # 📌 1. Introduction — Why PrepPulse AI?
 
