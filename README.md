@@ -47,8 +47,9 @@ docker run -d ^
   -e SPRING_DATASOURCE_PASSWORD="YOUR_DATABASE_PASSWORD" ^
   pritamsingha/preppulse-ai:latest
 
-**Pull the image:**
+
 ```
+**Pull the image:**
 
 
 # 📌 1. Introduction — Why PrepPulse AI?
