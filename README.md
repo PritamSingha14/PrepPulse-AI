@@ -35,6 +35,8 @@ and published on Docker Hub.
 docker push pritamsingha/preppulse-ai:tagname
 
 Remember when run don't forget to add environment variable such at database url,password,name
+
+```text
 docker run -d ^
   --name preplus ^
   -p 8080:8080 ^
